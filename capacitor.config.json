@@ -1,0 +1,6 @@
+{
+  "appId": "com.hamza.animeauction",
+  "appName": "Anime Auction",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}

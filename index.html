@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#090d19">
+<title>Anime Multiverse Auction</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap');
+:root{--bg:#090d19;--panel:#131b2d;--line:#2c3b59;--gold:#ffcc58;--cyan:#62e5e0;--pink:#ff6e9e;--muted:#9aabc8;--white:#f4f7ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#24345a 0,#0c1222 45%,#080b14 100%);color:var(--white);font-family:Cairo,sans-serif;min-height:100vh;padding:12px}
+.wrap{max-width:760px;margin:auto}.brand{text-align:center;margin:10px 0 18px}.brand h1{font-size:clamp(25px,6vw,38px);margin:0;font-weight:900;background:linear-gradient(90deg,#ffcf67,#ff7caa,#71e6e2);background-clip:text;color:transparent}.brand p,.sub{color:var(--muted);font-size:13px}.panel{background:linear-gradient(150deg,#17223aee,#101829f2);border:1px solid var(--line);border-radius:20px;padding:15px;margin:12px 0;box-shadow:0 12px 35px #0005}.hidden{display:none!important}.row{display:flex;gap:9px;flex-wrap:wrap}.row>*{flex:1;min-width:120px}button,input{font:inherit}button{border:0;cursor:pointer;font-weight:900;border-radius:13px;padding:12px 14px;color:#07101d;background:linear-gradient(135deg,var(--gold),#ff9f43)}button.alt{background:linear-gradient(135deg,#72eee4,#42b7d2)}button:disabled{opacity:.4;cursor:not-allowed}.field{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0b1220;color:white;outline:none;margin:6px 0 12px}.big{font-size:22px;font-weight:900}.status{padding:10px 12px;background:#0b1424;border:1px dashed #3c5278;border-radius:12px;color:#c4d2ec;font-size:13px;margin:10px 0;overflow-wrap:anywhere}.players,.teams{display:grid;grid-template-columns:1fr 1fr;gap:9px}.player,.team{background:#0c1424;border:1px solid var(--line);border-radius:14px;padding:11px;min-width:0}.money{color:var(--gold);font-size:20px;font-weight:900}.character{display:grid;grid-template-columns:112px 1fr;gap:13px;align-items:center}.portrait{width:112px;height:140px;border-radius:14px;object-fit:cover;background:#17233a;border:1px solid #405277}.charname{font-size:21px;font-weight:900;line-height:1.35}.anime{color:var(--cyan);font-size:13px}.mystery{display:inline-block;background:#293653;color:#c5d3ef;border:1px solid #43577c;padding:5px 9px;border-radius:20px;font-size:12px;margin-top:7px}.current{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#0a1322;border-radius:12px;padding:11px;margin:10px 0}.price{font-size:25px;font-weight:900;color:var(--gold)}.timer{font-weight:900;color:var(--pink)}.bidline{display:flex;gap:8px}.bidline input{min-width:0;flex:1}.bidline button{white-space:nowrap}.slot{font-size:12px;color:#b9c6df;border-top:1px solid #26334c;padding:5px 0}.log{max-height:120px;overflow:auto;font-size:12px;color:#aab8d2}.log div{padding:4px 0;border-bottom:1px solid #23304a}.footer{text-align:center;color:#7183a5;font-size:11px;margin:20px 0}.pill{font-size:11px;padding:4px 8px;border-radius:20px;background:#263451;color:#d4e2ff}
+@media(max-width:420px){body{padding:8px}.panel{padding:11px}.character{grid-template-columns:95px 1fr}.portrait{width:95px;height:125px}.charname{font-size:18px}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="brand"><h1>ANIME MULTIVERSE</h1><p>THE GRAND AUCTION · مزاد عالم الأنمي</p></header>
+<section id="home" class="panel">
+ <div class="big">جهّز فريقك الأسطوري</div><p class="sub">لاعبان · موبايلان · اتصال عبر الإنترنت</p>
+ <label class="sub">اسمك داخل اللعبة</label><input id="myName" class="field" maxlength="16" placeholder="مثلاً: Hamza">
+ <div class="row"><button id="createBtn">إنشاء غرفة</button><button id="joinBtn" class="alt">انضمام لغرفة</button></div>
+ <div id="joinArea" class="hidden"><label class="sub">رمز الغرفة</label><input id="roomInput" class="field" maxlength="7" placeholder="أدخل الرمز"><button id="connectBtn" class="alt" style="width:100%">اتصال بالغرفة</button></div>
+ <div id="roomInfo" class="status hidden"></div><div id="homeStatus" class="status">أنشئ غرفة وابعث الرمز لصديقك، أو أدخل رمز غرفته.</div>
+</section>
+<section id="game" class="hidden">
+ <div class="panel"><div class="players" id="players"></div><div class="status" id="connectionStatus">بانتظار الاتصال...</div></div>
+ <div class="panel">
+  <div class="row" style="align-items:center"><div><span class="pill" id="round">الجولة 1 من 10</span><div class="sub" style="margin-top:7px">الشخصية المعروضة</div></div><div style="text-align:left"><span class="sub">ينتهي المزاد بعد</span><div class="timer" id="timer">--</div></div></div>
+  <div class="character"><img id="charImg" class="portrait" alt="صورة الشخصية"><div><div class="charname" id="charName">بانتظار الشخصية</div><div class="anime" id="charAnime"></div><span class="mystery">القوة مخفية حتى نهاية المزاد</span></div></div>
+  <div class="current"><div><div class="sub">أعلى مزايدة حالياً</div><div class="price" id="highBid">0$</div><div class="sub" id="highBy">لا توجد مزايدة</div></div><div style="text-align:left"><div class="sub">الحد الأدنى التالي</div><div class="big" id="minimum">1$</div></div></div>
+  <div class="bidline"><input id="bidAmount" class="field" type="number" min="1" step=".5" placeholder="مزايدتك بالدولار"><button id="bidBtn">زايد الآن</button></div>
+  <div class="sub" id="bidHint">المزايدة الأعلى تفوز إذا مرّت 10 ثوانٍ دون مزايدة جديدة.</div>
+ </div>
+ <div class="panel"><div class="big" style="font-size:18px">الفرق الحالية</div><div class="teams" id="teams"></div></div>
+ <div class="panel"><div class="big" style="font-size:16px">سجل المزاد</div><div class="log" id="log"></div></div>
+</section>
+<section id="results" class="panel hidden"><div class="big">انكشف سرّ القوة! ⚡</div><p class="sub">النتيجة النهائية</p><div id="finalTeams" class="teams"></div><div class="status" id="winner"></div><button id="newGame" style="width:100%">العودة للبداية</button></section>
+<div class="footer">نسخة تجريبية · تتطلب الإنترنت واتصال PeerJS · صور الشخصيات تُحمّل من مصادر خارجية</div>
+</main>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const FALLBACK='https://placehold.co/300x380/17233a/eaf1ff?text=ANIME';
+const characters=[
+['Monkey D. Luffy','One Piece',98,'https://cdn.myanimelist.net/images/characters/9/310307.jpg'],
+['Roronoa Zoro','One Piece',92,'https://cdn.myanimelist.net/images/characters/3/ વિશે.jpg'],
+['Naruto Uzumaki','Naruto',98,'https://cdn.myanimelist.net/images/characters/ Naruto.jpg'],
+['Sasuke Uchiha','Naruto',96,FALLBACK],
+['Goku','Dragon Ball',100,FALLBACK],
+['Vegeta','Dragon Ball',99,FALLBACK],
+['Gojo Satoru','Jujutsu Kaisen',99,FALLBACK],
+['Sukuna','Jujutsu Kaisen',98,FALLBACK],
+['Ichigo Kurosaki','Bleach',97,FALLBACK],
+['Levi Ackerman','Attack on Titan',88,FALLBACK],
+['Eren Yeager','Attack on Titan',93,FALLBACK],
+['Tanjiro Kamado','Demon Slayer',84,FALLBACK],
+['Killua Zoldyck','Hunter x Hunter',89,FALLBACK],
+['Saitama','One Punch Man',100,FALLBACK],
+['Light Yagami','Death Note',72,FALLBACK],
+['Edward Elric','Fullmetal Alchemist',82,FALLBACK],
+['Anya Forger','Spy x Family',18,FALLBACK],
+['Shanks','One Piece',99,FALLBACK],
+['Madara Uchiha','Naruto',99,FALLBACK],
+['Sung Jinwoo','Solo Leveling',100,FALLBACK]
+].map(x=>({name:x[0],anime:x[1],power:x[2],img:x[3]}));
+let peer=null,conn=null,isHost=false,roomCode='',myName='',game=null,tick=null,connected=false;
+const clone=x=>JSON.parse(JSON.stringify(x));
+function show(id){['home','game','results'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
+function status(s){$('homeStatus').textContent=s}
+function clean(s){return (s||'Player').trim().slice(0,16)||'Player'}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function randomCode(){return Math.random().toString(36).slice(2,7).toUpperCase()}
+function log(s){game.logs.unshift(s);game.logs=game.logs.slice(0,30);renderLog()}
+function renderLog(){$('log').innerHTML=(game?.logs||[]).map(x=>'<div>'+esc(x)+'</div>').join('')}
+function send(msg){if(conn&&conn.open)conn.send(msg)}
+function sendState(){send({type:'STATE',state:game})}
+function setupConnection(c){
+ conn=c;
+ c.on('open',()=>{connected=true;$('connectionStatus').textContent='تم الاتصال باللاعب الآخر بنجاح.';if(isHost){startGameIfReady()}else{send({type:'JOIN',name:myName});show('game')}});
+ c.on('data',m=>{if(isHost)hostMessage(m);else guestMessage(m)});
+ c.on('close',()=>{$('connectionStatus').textContent='انقطع الاتصال. حدّثوا الصفحة وحاولوا مجدداً.';connected=false});
+ c.on('error',()=>{$('connectionStatus').textContent='حدث خطأ بالاتصال. جرّبوا شبكة أخرى.'});
+}
+async function createRoom(){
+ myName=clean($('myName').value);isHost=true;roomCode=randomCode();status('عم ننشئ الغرفة...');
+ try{
+  peer=new Peer('aa'+roomCode.toLowerCase(),{debug:1});
+  peer.on('open',()=>{$('roomInfo').classList.remove('hidden');$('roomInfo').innerHTML='رمز الغرفة: <b style="font-size:24px;color:#ffcf67">'+roomCode+'</b><br>ابعث الرمز لصديقك.';status('الغرفة جاهزة. ناطرين اللاعب الثاني...')});
+  peer.on('connection',c=>{if(conn&&conn.open){c.close();return}setupConnection(c)});
+  peer.on('error',e=>status('تعذّر إنشاء الغرفة: '+(e.type||'خطأ اتصال')+'. جرّب رمزاً جديداً.'));
+ }catch(e){status('تعذّر إنشاء الغرفة. تأكد من الإنترنت.')}
+}
+async function joinRoom(){
+ myName=clean($('myName').value);roomCode=$('roomInput').value.trim().toUpperCase();
+ if(!/^[A-Z0-9]{5}$/.test(roomCode)){status('رمز الغرفة يجب أن يتكون من 5 أحرف أو أرقام.');return}
+ status('عم نتصل بالغرفة...');
+ try{
+  peer=new Peer(undefined,{debug:1});
+  peer.on('open',()=>{let c=peer.connect('aa'+roomCode.toLowerCase(),{reliable:true});setupConnection(c)});
+  peer.on('error',e=>status('تعذّر الاتصال: '+(e.type||'خطأ')+'. تأكد من الرمز وحاول مجدداً.'));
+ }catch(e){status('تعذّر الاتصال. تأكد من الإنترنت.')}
+}
+function startGameIfReady(){
+ if(!isHost||game)return;
+ game={players:[{name:myName,budget:20,team:[]},{name:'Player 2',budget:20,team:[]}],chars:shuffle(characters).slice(0,10),index:0,high:0,leader:null,deadline:Date.now()+10000,done:false,logs:[]};
+ log('بدأ المزاد!');sendState();render();startClock();show('game');
+}
+function hostMessage(m){
+ if(m.type==='JOIN'){if(!game){game={players:[{name:myName,budget:20,team:[]},{name:clean(m.name),budget:20,team:[]}],chars:shuffle(characters).slice(0,10),index:0,high:0,leader:null,deadline:Date.now()+10000,done:false,logs:[]};log('انضم '+clean(m.name)+' إلى الغرفة.');startClock()}else game.players[1].name=clean(m.name);sendState();render();show('game')}
+ if(m.type==='BID')placeBid(1,m.amount);
+}
+function guestMessage(m){if(m.type==='STATE'){game=m.state;show(game.done?'results':'game');game.done?renderResults():render()}if(m.type==='NOTICE')alert(m.text)}
+function placeBid(who,amount){
+ if(!isHost||!game||game.done)return;
+ amount=Number(amount);let p=game.players[who],slots=5-p.team.length,min=game.high?game.high+.5:1,max=p.budget-Math.max(0,slots-1);
+ if(!Number.isFinite(amount)||amount<min||amount>max){if(who===0)alert('المبلغ غير مناسب. ارفع المزايدة واترك دولاراً لكل شخصية متبقية.');else send({type:'NOTICE',text:'المزايدة غير مقبولة: المبلغ غير مناسب.'});return}
+ game.high=amount;game.leader=who;game.deadline=Date.now()+10000;log(p.name+' زايد '+amount.toFixed(2)+'$');sendState();render()
+}
+function bid(){if(!game||game.done)return;let n=Number($('bidAmount').value);if(isHost)placeBid(0,n);else send({type:'BID',amount:n});$('bidAmount').value=''}
+function closeAuction(){
+ if(!isHost||!game||game.done)return;
+ let winner=game.leader===null?0:game.leader,p=game.players[winner],ch=game.chars[game.index],price=game.high||1;
+ if(p.team.length<5){p.budget=Math.round((p.budget-price)*100)/100;p.team.push({...ch,paid:price})}
+ game.index++;game.high=0;game.leader=null;
+ if(game.index>=10||game.players.every(x=>x.team.length>=5)){game.done=true;log('انتهى المزاد!');sendState();renderResults();return}
+ game.deadline=Date.now()+10000;log('انتقل المزاد إلى الشخصية التالية.');sendState();render()
+}
+function startClock(){clearInterval(tick);tick=setInterval(()=>{if(!game||game.done||!isHost)return;let left=Math.max(0,Math.ceil((game.deadline-Date.now())/1000));$('timer').textContent=left+'s';if(Date.now()>=game.deadline)closeAuction()},250)}
+function render(){
+ if(!game)return;
+ $('players').innerHTML=game.players.map((p,i)=>`<div class="player"><b>${esc(p.name)} ${i===(isHost?0:1)?'(أنت)':''}</b><div class="money">${p.budget.toFixed(2)}$</div><div class="sub">${p.team.length}/5 شخصيات</div></div>`).join('');
+ $('round').textContent='الجولة '+Math.min(game.index+1,10)+' من 10';
+ let ch=game.chars[game.index];$('charName').textContent=ch?.name||'انتهى المزاد';$('charAnime').textContent=ch?.anime||'';$('charImg').src=ch?.img||FALLBACK;$('charImg').onerror=()=>{$('charImg').src=FALLBACK};
+ $('highBid').textContent=game.high.toFixed(2)+'$';$('highBy').textContent=game.leader===null?'لا توجد مزايدة':'أعلى مزايدة من '+game.players[game.leader].name;$('minimum').textContent=(game.high?game.high+.5:1).toFixed(2)+'$';
+ $('teams').innerHTML=game.players.map(p=>`<div class="team"><b>${esc(p.name)}</b>${p.team.map(c=>`<div class="slot">${esc(c.name)} · ${c.paid}$</div>`).join('')||'<div class="sub">لم يربح شخصيات بعد</div>'}</div>`).join('');
+ renderLog();$('bidBtn').disabled=game.done||game.players[isHost?0:1].team.length>=5;
+ $('connectionStatus').textContent=connected?'متصلان بالغرفة.':'بانتظار الاتصال...';
+}
+function renderResults(){
+ clearInterval(tick);if(!game)return;show('results');
+ $('finalTeams').innerHTML=game.players.map(p=>{let total=p.team.reduce((s,c)=>s+c.power,0);return `<div class="team"><b>${esc(p.name)} · ${total} نقطة</b>${p.team.map(c=>`<div class="slot">${esc(c.name)} · ${c.anime} · القوة ${c.power}</div>`).join('')}</div>`}).join('');
+ let totals=game.players.map(p=>p.team.reduce((s,c)=>s+c.power,0));$('winner').textContent=totals[0]===totals[1]?'تعادل!':'الفائز: '+game.players[totals[0]>totals[1]?0:1].name+' 🏆';
+}
+$('createBtn').onclick=createRoom;$('joinBtn').onclick=()=>$('joinArea').classList.toggle('hidden');$('connectBtn').onclick=joinRoom;$('bidBtn').onclick=bid;$('bidAmount').addEventListener('keydown',e=>{if(e.key==='Enter')bid()});$('newGame').onclick=()=>location.reload();
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
